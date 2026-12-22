@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kiwii Tulip — 3D Typography Bloom</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: #060409;
+      color: #f8e8f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+    }
+
+    /* HUD matching the video layout */
+    .hud-top {
+      position: fixed;
+      top: 24px;
+      left: 28px;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(248, 200, 224, 0.55);
+      margin-bottom: 2px;
+    }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1;
+      text-shadow: 0 0 18px rgba(255, 110, 175, 0.5);
+    }
+
+    .stat-total {
+      font-size: 13px;
+      font-weight: 400;
+      color: rgba(248, 200, 224, 0.4);
+      margin-left: 4px;
+    }
+
+    .quote-overlay {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 20px;
+      color: #ffd6e8;
+      text-shadow: 0 0 16px rgba(255, 105, 180, 0.45);
+      max-width: 90vw;
+    }
+
+    .quote-overlay.visible {
+      opacity: 1;
+    }
+
+    .controls {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 10, 22, 0.72);
+      border: 1px solid rgba(255, 140, 195, 0.18);
+      backdrop-filter: blur(10px);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .controls button {
+      background: transparent;
+      border: none;
+      color: rgba(248, 210, 230, 0.65);
+      font-family: inherit;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .controls button .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(255, 140, 195, 0.35);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .controls button:hover {
+      color: #fff;
+    }
+
+    .controls button.active {
+      background: rgba(255, 110, 175, 0.18);
+      color: #fff;
+    }
+
+    .controls button.active .dot {
+      background: #ff77b7;
+      box-shadow: 0 0 8px #ff77b7;
+    }
+
+    .hint {
+      position: fixed;
+      bottom: 26px;
+      right: 24px;
+      font-size: 11px;
+      color: rgba(248, 200, 224, 0.35);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    @media (max-width: 640px) {
+      .hint { display: none; }
+      .stat-value { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <div class="hud-top">
+    <div>
+      <div class="stat-label">kiwii written</div>
+      <div class="stat-value">
+        <span id="word-count">0</span>
+        <span class="stat-total" id="word-total">/ 0</span>
+      </div>
+    </div>
+    <div>
+      <div class="stat-label">petals</div>
+      <div class="stat-value">
+        6 <span class="stat-total">tulip</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="quote-overlay" id="quote">
+    A tulip made of thousands of “kiwii”s —<br />
+    just to remind you how special you are.
+  </div>
+
+  <div class="controls">
+    <button data-stage="bud" class="active"><span class="dot"></span>bud</button>
+    <button data-stage="stem"><span class="dot"></span>stem</button>
+    <button data-stage="bloom"><span class="dot"></span>bloom</button>
+    <button data-stage="quote"><span class="dot"></span>quote</button>
+  </div>
+
+  <div class="hint">drag to rotate · scroll to zoom</div>
+
+  <!-- Three.js & OrbitControls via CDN -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+    // --- Scene & Renderer ---
+    const container = document.getElementById("canvas-container");
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x060409, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      100
+    );
+    camera.position.set(0, 3.2, 12.5);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x060409, 1);
+    container.appendChild(renderer.domElement);
