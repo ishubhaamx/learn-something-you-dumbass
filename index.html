@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KALA ROAST — Specialty Coffee Roastery | Jaipur</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Playfair Display -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        obsidian: '#0B0A09',
+                        espresso: '#151210',
+                        mocha: '#221D1A',
+                        brass: '#C99652',
+                        brassLight: '#E0B273',
+                        cream: '#F5EFE6',
+                        muted: '#9C9288'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0B0A09;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #2C2520;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C99652;
+        }
+
+        /* Subtle grain overlay for tactile roastery aesthetic */
+        .grain-overlay {
+            background-image: radial-gradient(rgba(201, 150, 82, 0.04) 1px, transparent 0);
+            background-size: 24px 24px;
+        }
+
+        /* Glassmorphism navbar */
+        .glass-nav {
+            background: rgba(11, 10, 9, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+
+        /* Custom Range Slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            background: #2C2520;
+            border-radius: 2px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 18px;
+            width: 18px;
+            border-radius: 50%;
+            background: #C99652;
+            cursor: pointer;
+            margin-top: -7px;
+            border: 2px solid #0B0A09;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #E0B273;
+        }
+
+        /* Slide-over drawer transitions */
+        .drawer-backdrop {
+            transition: opacity 0.3s ease;
+        }
+        .drawer-panel {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        
+        /* Fade in animation */
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(16px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-up {
+            animation: fadeUp 0.6s ease forwards;
+        }
+    </style>
+</head>
+<body class="bg-obsidian text-cream font-sans antialiased selection:bg-brass selection:text-obsidian">
+
+    <!-- Sticky Navbar -->
+    <header class="fixed top-0 left-0 right-0 z-40 glass-nav border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+            <!-- Brand Logo -->
+            <a href="#" class="flex items-center gap-3 group">
+                <div class="w-10 h-10 rounded-full border border-brass/60 flex items-center justify-center bg-espresso group-hover:border-brass transition-colors">
+                    <svg class="w-5 h-5 text-brass" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+                        <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+                        <line x1="6" y1="1" x2="6" y2="4"></line>
+                        <line x1="10" y1="1" x2="10" y2="4"></line>
+                        <line x1="14" y1="1" x2="14" y2="4"></line>
+                    </svg>
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-serif text-xl tracking-widest font-semibold text-cream leading-none">KALA ROAST</span>
+                    <span class="text-[10px] tracking-[0.28em] text-brass uppercase mt-1">Jaipur • Est. 2024</span>
+                </div>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-8 text-sm tracking-wide text-muted">
+                <a href="#menu" class="hover:text-brass transition-colors">Menu</a>
+                <a href="#menu" onclick="setFilter('Roasts')" class="hover:text-brass transition-colors">Roasts</a>
+                <a href="#brew-guide" class="hover:text-brass transition-colors">Brew Guide</a>
+                <a href="#visit" class="hover:text-brass transition-colors">Visit Us</a>
+            </nav>
+
+            <!-- Cart Trigger & Mobile Menu Button -->
+            <div class="flex items-center gap-3">
+                <button id="cart-open-btn" class="relative flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-mocha border border-brass/30 hover:border-brass text-cream transition-all group">
+                    <svg class="w-4 h-4 text-brass group-hover:scale-110 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span class="text-xs font-medium uppercase tracking-wider hidden sm:inline">Cart</span>
+                    <span id="cart-badge" class="w-5 h-5 rounded-full bg-brass text-obsidian text-[11px] font-bold flex items-center justify-center transition-transform">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-[92vh] flex items-center justify-center overflow-hidden pt-20 grain-overlay">
+        <!-- Ambient Radial Glow -->
+        <div class="absolute inset-0 pointer-events-none">
+            <div class="absolute top-1/4 left-1/2 -translate-x-1/2 w-[700px] h-[420px] bg-brass/10 rounded-full blur-[120px]"></div>
+            <div class="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-obsidian to-transparent"></div>
+        </div>
+
+        <div class="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center animate-fade-up">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-espresso border border-brass/30 text-brass text-xs tracking-[0.2em] uppercase mb-8">
+                <span class="w-1.5 h-1.5 rounded-full bg-brass animate-pulse"></span>
+                Single-Origin Micro-Roastery • C-Scheme, Jaipur
+            </div>
+
+            <h1 class="font-serif text-5xl sm:text-6xl md:text-7xl font-semibold tracking-tight leading-[1.08] text-cream mb-6">
+                Dark Alchemy.<br>
+                <span class="italic text-brass font-normal">Crafted in Sandstone.</span>
+            </h1>
+
+            <p class="max-w-2xl mx-auto text-base sm:text-lg text-muted font-light leading-relaxed mb-10">
+                High-elevation Indian estates roasted in small cast-iron batches. Where Jaipur’s timeless architectural poise meets precision modern extraction.
+            </p>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#menu" class="w-full sm:w-auto px-8 py-4 rounded-full bg-brass text-obsidian font-semibold text-sm tracking-wider uppercase hover:bg-brassLight transition-all shadow-lg shadow-brass/15">
+                    Explore Menu & Roasts
+                </a>
+                <a href="#brew-guide" class="w-full sm:w-auto px-8 py-4 rounded-full bg-transparent border border-white/20 text-cream font-medium text-sm tracking-wider uppercase hover:border-brass hover:text-brass transition-all">
+                    Interactive Brew Guide
+                </a>
+            </div>
+
+            <!-- Subtle Stats Row -->
+            <div class="mt-16 pt-10 border-t border-white/10 grid grid-cols-3 gap-6 max-w-2xl mx-auto text-center">
+                <div>
+                    <div class="font-serif text-2xl sm:text-3xl text-brass">1,450m</div>
+                    <div class="text-xs text-muted uppercase tracking-wider mt-1">Chikmagalur Altitude</div>
+                </div>
+                <div>
+                    <div class="font-serif text-2xl sm:text-3xl text-brass">24 hr</div>
+                    <div class="text-xs text-muted uppercase tracking-wider mt-1">Small-Batch Roast</div>
+                </div>
+                <div>
+                    <div class="font-serif text-2xl sm:text-3xl text-brass">93°C</div>
+                    <div class="text-xs text-muted uppercase tracking-wider mt-1">Precision Brew</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Menu & Coffee Beans Section -->
+    <section id="menu" class="py-24 bg-espresso border-t border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Section Header -->
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+                <div>
+                    <span class="text-brass text-xs tracking-[0.25em] uppercase font-medium">Curated Offerings</span>
+                    <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-cream mt-2">Menu & Signature Roasts</h2>
+                </div>
+                <!-- Category Filter Pills -->
+                <div id="filter-container" class="flex flex-wrap gap-2">
+                    <button onclick="setFilter('All')" data-filter="All" class="filter-btn px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase transition-all bg-brass text-obsidian">All</button>
+                    <button onclick="setFilter('Espresso')" data-filter="Espresso" class="filter-btn px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase transition-all bg-mocha text-muted hover:text-cream border border-white/5">Espresso</button>
+                    <button onclick="setFilter('Pour-Over')" data-filter="Pour-Over" class="filter-btn px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase transition-all bg-mocha text-muted hover:text-cream border border-white/5">Pour-Over</button>
+                    <button onclick="setFilter('Cold Brew')" data-filter="Cold Brew" class="filter-btn px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase transition-all bg-mocha text-muted hover:text-cream border border-white/5">Cold Brew</button>
+                    <button onclick="setFilter('Pastries')" data-filter="Pastries" class="filter-btn px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase transition-all bg-mocha text-muted hover:text-cream border border-white/5">Pastries</button>
+                    <button onclick="setFilter('Roasts')" data-filter="Roasts" class="filter-btn px-4 py-2 rounded-full text-xs font-medium tracking-wider uppercase transition-all bg-mocha text-muted hover:text-cream border border-white/5">Roasts</button>
+                </div>
+            </div>
+
+            <!-- Menu Cards Grid -->
+            <div id="menu-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Populated dynamically by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Brew Ratio Calculator Section -->
+    <section id="brew-guide" class="py-24 bg-obsidian border-t border-white/5 grain-overlay">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="text-brass text-xs tracking-[0.25em] uppercase font-medium">Dial In Your Cup</span>
+                <h2 class="font-serif text-3xl sm:text-4xl font-semibold text-cream mt-2">Interactive Brew Ratio Calculator</h2>
+                <p class="text-muted text-sm sm:text-base mt-3">Select your brewing vessel, adjust cup volume and strength, and get exact barista parameters.</p>
+            </div>
+
+            <div class="bg-espresso border border-white/10 rounded-3xl p-6 sm:p-10 shadow-2xl">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    
+                    <!-- Controls Side -->
+                    <div class="lg:col-span-7 space-y-8">
+                        <!-- Method Selector -->
+                        <div>
+                            <label class="block text-xs uppercase tracking-widest text-brass mb-3 font-medium">1. Select Brew Method</label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <button onclick="selectMethod('v60')" id="method-v60" class="method-btn p-4 rounded-2xl border text-left transition-all bg-mocha border-brass text-cream">
+                                    <div class="font-serif text-lg">V60</div>
+                                    <div class="text-[11px] text-muted mt-0.5">Clean & Floral</div>
+                                </button>
+                                <button onclick="selectMethod('frenchpress')" id="method-frenchpress" class="method-btn p-4 rounded-2xl border text-left transition-all bg-obsidian/50 border-white/10 text-muted hover:border-brass/50">
+                                    <div class="font-serif text-lg">French Press</div>
+                                    <div class="text-[11px] text-muted mt-0.5">Full & Heavy</div>
+                                </button>
+                                <button onclick="selectMethod('aeropress')" id="method-aeropress" class="method-btn p-4 rounded-2xl border text-left transition-all bg-obsidian/50 border-white/10 text-muted hover:border-brass/50">
+                                    <div class="font-serif text-lg">AeroPress</div>
+                                    <div class="text-[11px] text-muted mt-0.5">Bold & Syrupy</div>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Cup Size Slider -->
+                        <div>
+                            <div class="flex justify-between items-center mb-3">
+                                <label for="cup-slider" class="text-xs uppercase tracking-widest text-brass font-medium">2. Water Volume</label>
+                                <span id="water-display-label" class="text-cream font-semibold text-sm">300 ml</span>
+                            </div>
+                            <input id="cup-slider" type="range" min="150" max="1000" step="50" value="300" class="w-full">
+                            <div class="flex justify-between text-[11px] text-muted mt-2">
+                                <span>150 ml (1 cup)</span>
+                                <span>500 ml (2 cups)</span>
+                                <span>1000
